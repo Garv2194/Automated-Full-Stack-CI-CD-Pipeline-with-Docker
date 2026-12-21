@@ -1,107 +1,161 @@
-# TaskFlow — Automated Full-Stack CI/CD Pipeline
+# TaskFlow
 
-[![CI Pipeline](https://github.com/Garv2194/Automated-Full-Stack-CI-CD-Pipeline-with-Docker/actions/workflows/ci.yml/badge.svg)](https://github.com/Garv2194/Automated-Full-Stack-CI-CD-Pipeline-with-Docker/actions/workflows/ci.yml)
-
-A containerized full-stack Task Management web application (React, Node.js, Express, MongoDB) wired to an automated **GitHub Actions CI pipeline** with **ESLint**, **Jest + Supertest**, **Docker multi-stage builds**, and **Trivy container vulnerability scanning**. Includes optional **AWS ECS Fargate** deployment definitions using **GitHub OIDC** and **Terraform** (kept unprovisioned so the project runs at ₹0 cost).
-
-## Features
-
-- **Authentication & Authorization:** User registration, login, bcrypt password hashing, JWT authentication, protected React routes, and rate-limited auth endpoints.
-- **Task Management:** Create, read, update, delete, search, prioritize (`low` / `medium` / `high`), toggle status (`pending` / `completed`), and filter tasks with strict per-user isolation in MongoDB.
-- **Containerized Stack:** Multi-stage React + Nginx frontend (SPA routing + `/api/` reverse proxy), hardened non-root Node.js 24 Alpine backend (runtime package managers stripped), and MongoDB 7 with persistent volumes.
-- **Automated CI & Security Gate:** Every push or PR to `main` runs linting, automated backend integration tests (`mongodb-memory-server`), Vite production build verification, Docker image builds, and Trivy `CRITICAL` vulnerability scanning.
+A full-stack MERN task management app with Docker containerization and an automated GitHub Actions CI pipeline (tests, Docker builds, and Trivy security scanning).
 
 ## Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| Frontend | React 18, Vite, React Router, Axios, Nginx |
-| Backend | Node.js 24, Express, MongoDB 7, Mongoose 9, JWT, bcryptjs, Helmet, CORS, express-rate-limit |
-| Testing & Quality | Jest, Supertest, MongoDB Memory Server, ESLint |
-| DevOps & Security | Docker, Docker Compose, GitHub Actions, Trivy, GitHub OIDC (optional), Terraform + AWS ECS/ECR/ALB (optional) |
+- **Frontend:** React, Vite 5, Nginx (`stable-alpine-slim`)
+- **Backend:** Node.js (`24-alpine`), Express, Mongoose 9
+- **Database:** MongoDB 7
+- **Testing & Linting:** Jest, Supertest, ESLint
+- **CI & Security:** GitHub Actions, Docker, Trivy (`v0.36.0`)
 
-## Architecture
+## Features
 
-```mermaid
-flowchart LR
-    User["Browser"] --> Frontend["Frontend Container (Nginx :80 -> :5173)"]
-    Frontend -->|"/api/*"| Backend["Backend Container (Node.js 24 / Express :5000)"]
-    Backend --> Mongo["MongoDB 7 (Docker Volume)"]
+- User registration, login, and profile auth
+- Create, filter, search, move status, and delete tasks
+- Overview dashboard with progress chart, activity heatmap, summary counts, and 4-column Kanban board (`To-do`, `In progress`, `Review`, `Done`)
+- Tasks table, Calendar date grouping, Reports breakdown, and Settings/health diagnostics
+- Automated CI checks on push to `main` (lint, tests, production build, Docker build, Trivy scan)
+
+## Screenshots
+
+<!-- Upload your screenshots to docs/screenshots/ (or drag and drop them directly into GitHub's README editor) and uncomment the lines below. -->
+
+### Login / Register
+<!-- ![Login Screen](docs/screenshots/auth.png) -->
+
+### Overview Dashboard
+<!-- ![Dashboard Overview](docs/screenshots/dashboard.png) -->
+
+### Tasks / Reports View
+<!-- ![Tasks Table](docs/screenshots/tasks.png) -->
+
+## Project Structure
+
+```text
+.
+├── .github/workflows/ci.yml   # GitHub Actions CI + Trivy scan
+├── backend/                   # Express API, Mongoose models, Jest tests, Dockerfile
+├── frontend/                  # React + Vite app, Nginx config, Dockerfile
+└── docker-compose.yml         # Runs MongoDB, backend, and frontend together
 ```
 
-## CI Pipeline Flow
-
-```mermaid
-flowchart TD
-    Push["Push / PR to main"] --> BackendCI["backend-ci: npm ci, ESLint, Jest + Supertest"]
-    Push --> FrontendCI["frontend-ci: npm ci, ESLint, Vite Build"]
-    BackendCI --> DockerTrivy["docker-and-trivy: Docker Build & Trivy Scan"]
-    FrontendCI --> DockerTrivy
-    DockerTrivy -->|"CRITICAL CVE found"| Block["Pipeline Fails (Blocked)"]
-    DockerTrivy -->|"0 fixable CRITICAL CVEs"| Pass["CI Passed"]
-```
-
-## Run Locally (₹0 Cost)
+## Getting Started
 
 ### Prerequisites
-- Docker Desktop (running)
-- Node.js 20+ (only if running tests outside Docker)
 
-### Start the Full Stack
+- [Git](https://git-scm.com/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for Option 1)
+- OR [Node.js](https://nodejs.org/) (v24 recommended) + MongoDB (for Option 2)
+
+### 1. Clone the repository
+
 ```bash
 git clone [https://github.com/Garv2194/Automated-Full-Stack-CI-CD-Pipeline-with-Docker.git](https://github.com/Garv2194/Automated-Full-Stack-CI-CD-Pipeline-with-Docker.git)
 cd Automated-Full-Stack-CI-CD-Pipeline-with-Docker
+```
+
+If the repo includes a `.env.example` file, copy it to `.env` and fill in your values (for example, your database URI and JWT secret):
+
+```bash
+# macOS / Linux
+cp .env.example .env
+
+# Windows (PowerShell)
+Copy-Item .env.example .env
+```
+
+---
+
+### Option 1: Run with Docker Compose (Recommended)
+
+Make sure Docker Desktop is running, then build and start all services:
+
+```bash
 docker compose up --build
 ```
 
-- **Frontend:** `http://localhost:5173`
-- **Backend API:** `http://localhost:5000`
-- **Health Check:** `http://localhost:5000/api/health`
+In a second terminal, check which host port the frontend is mapped to:
 
-### Run Backend Tests & Linting
 ```bash
-cd backend
-npm install
-npm run lint
-npm test
+docker compose ps
 ```
 
-### Stop Containers
+Open `http://localhost:<frontend-port>` from the `PORTS` column in your browser.
+Check backend health at `http://localhost:<frontend-port>/api/health`.
+
+To stop the containers:
+
 ```bash
 docker compose down
 ```
-*(Add `-v` to wipe the local MongoDB volume.)*
+
+*(Add `-v` to wipe the local MongoDB container volume and start fresh.)*
+
+---
+
+### Option 2: Run Locally (Without Docker)
+
+Make sure MongoDB is running and your backend `.env` is configured.
+
+**Start the backend (Terminal 1):**
+
+Check `backend/package.json` under `"scripts"` to see whether it uses `dev` or `start`, then run:
+
+```bash
+cd backend
+npm install
+npm run dev    # or: npm start
+```
+
+**Start the frontend (Terminal 2):**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local URL Vite prints in your terminal (usually `http://localhost:5173`).
+
+> By default the frontend sends API requests to `/api`. If your backend runs on a separate port without a proxy configured, set `VITE_API_URL` in `frontend/.env` to your backend API URL (for example, `http://localhost:<backend-port>/api`).
+
+---
+
+## Running Checks Locally
+
+```bash
+# Backend
+cd backend
+npm run lint
+npm test
+
+# Frontend
+cd frontend
+npm run lint
+npm run build
+```
 
 ## API Endpoints
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| GET | `/api/health` | No | Service status & MongoDB connectivity |
-| POST | `/api/auth/register` | No | Register a new user |
-| POST | `/api/auth/login` | No | Authenticate and receive JWT |
-| GET | `/api/auth/profile` | Bearer JWT | Fetch current user profile |
-| POST | `/api/tasks` | Bearer JWT | Create a task |
-| GET | `/api/tasks` | Bearer JWT | List current user's tasks (`?status=`, `?search=`) |
-| GET | `/api/tasks/:id` | Bearer JWT | Fetch a single task owned by user |
-| PUT | `/api/tasks/:id` | Bearer JWT | Update task fields |
-| PATCH | `/api/tasks/:id/status` | Bearer JWT | Toggle `pending` / `completed` |
-| DELETE | `/api/tasks/:id` | Bearer JWT | Delete a task owned by user |
+| Method | Endpoint | Description | Auth |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | API and MongoDB status | No |
+| `POST` | `/api/auth/register` | Register a new user | No |
+| `POST` | `/api/auth/login` | Log in and receive token | No |
+| `GET` | `/api/auth/profile` | Get logged-in user profile | Yes |
+| `GET` | `/api/tasks` | List all tasks | Yes |
+| `POST` | `/api/tasks` | Create a new task | Yes |
+| `PATCH` | `/api/tasks/:id/status` | Update a task's status | Yes |
+| `DELETE` | `/api/tasks/:id` | Delete a task | Yes |
 
-## Cost Breakdown
+## CI Pipeline
 
-| Service | Purpose | Cost |
-| :--- | :--- | :--- |
-| Docker Desktop / Compose | Local containers & MongoDB 7 | Free |
-| GitHub Actions | Automated CI pipeline | Free tier allowance |
-| Trivy | Container vulnerability scanning | Free / open source |
-| AWS ECS Fargate + ALB + ECR (optional) | Cloud deployment via Terraform & OIDC | Paid — **not provisioned** |
+Every push to `main` runs `.github/workflows/ci.yml`:
 
-## CI/CD Pipeline Testing
+1. **`backend-ci`** — runs backend linting and tests.
+2. **`frontend-ci`** — runs frontend linting and production build.
+3. **`docker-and-trivy`** — builds both Docker images and scans them with Trivy (`aquasecurity/trivy-action@v0.36.0`), failing the run if fixable `CRITICAL` vulnerabilities are found.
 
-This section verifies automated GitHub Actions execution.
-
-Every push to the main branch triggers:
-- Automated backend testing
-- Automated frontend validation
-- Docker image building
-- Trivy security scanning
+Cloud deployment (such as AWS) is intentionally left out to keep the project at zero cost.
