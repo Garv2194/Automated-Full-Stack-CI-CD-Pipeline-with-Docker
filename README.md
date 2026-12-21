@@ -95,3 +95,13 @@ docker compose down
 | GitHub Actions | Automated CI pipeline | Free tier allowance |
 | Trivy | Container vulnerability scanning | Free / open source |
 | AWS ECS Fargate + ALB + ECR (optional) | Cloud deployment via Terraform & OIDC | Paid — **not provisioned** |
+
+## CI/CD Pipeline Testing
+
+This section verifies automated GitHub Actions execution.
+
+Every push to the main branch triggers:
+- Automated backend testing
+- Automated frontend validation
+- Docker image building
+- Trivy security scanning
