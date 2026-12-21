@@ -24,12 +24,15 @@ A full-stack MERN task management app with Docker containerization and an automa
 
 ### Login / Register
 <!-- ![Login Screen](docs/screenshots/auth.png) -->
+<img width="1915" height="868" alt="Screenshot 2026-12-22 035820" src="https://github.com/user-attachments/assets/95c86b71-9eea-4fd9-9be2-2b5300c746b1" />
 
 ### Overview Dashboard
 <!-- ![Dashboard Overview](docs/screenshots/dashboard.png) -->
+<img width="1917" height="862" alt="image" src="https://github.com/user-attachments/assets/918093d2-c7ba-405d-90d9-7d319e9dcb30" />
 
 ### Tasks / Reports View
 <!-- ![Tasks Table](docs/screenshots/tasks.png) -->
+<img width="1917" height="862" alt="image" src="https://github.com/user-attachments/assets/9ad60427-d22f-42d5-813f-122773218b2b" />
 
 ## Project Structure
 
