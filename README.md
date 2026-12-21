@@ -1,4 +1,4 @@
-# TaskFlow
+# TaskFlow [![CI Pipeline](https://github.com/Garv2194/Automated-Full-Stack-CI-CD-Pipeline-with-Docker/actions/workflows/ci.yml/badge.svg)](https://github.com/Garv2194/Automated-Full-Stack-CI-CD-Pipeline-with-Docker/actions/workflows/ci.yml)
 
 A full-stack MERN task management app with Docker containerization and an automated GitHub Actions CI pipeline (tests, Docker builds, and Trivy security scanning).
 
